@@ -58,6 +58,9 @@ jobs:
             **macOS:** `PosiliPet-macos.dmg` 를 열어 앱을 응용 프로그램 폴더로 끌어 놓으세요. 손상되었거나 확인되지 않은 개발자라고 나오면 앱을 오른쪽 클릭 → 열기를 누르거나 `xattr -cr "/Applications/포실이펫.app"` 을 실행하세요.
           releaseDraft: true
           prerelease: false
+          # 한글 앱 이름 때문에 tauri-action 의 latest.json 주소가 맞지 않는다.
+          # 아래 updater-json 작업이 실제 파일 이름으로 만들어 올린다.
+          uploadUpdaterJson: false
           args: ${{ matrix.args }}
 
       # 포실이 웹의 다운로드 버튼이 버전과 상관없이 같은 주소를 쓰도록
@@ -79,3 +82,24 @@ jobs:
           fi
           cp "$src" "$dest"
           gh release upload "${{ github.ref_name }}" "$dest" --clobber --repo "${{ github.repository }}"
+
+  # 두 운영체제 빌드가 다 올라간 뒤, 릴리스에 실제로 올라간 파일 이름으로
+  # 자동 업데이트용 latest.json 을 만들어 올린다 (scripts/make-latest-json.mjs)
+  updater-json:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Upload latest.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          node scripts/make-latest-json.mjs "${{ github.ref_name }}" "${{ github.repository }}" > latest.json
+          cat latest.json
+          gh release upload "${{ github.ref_name }}" latest.json --clobber --repo "${{ github.repository }}"
