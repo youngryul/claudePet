@@ -50,12 +50,32 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: "AI Coding Pet ${{ github.ref_name }}"
+          releaseName: "포실이펫 ${{ github.ref_name }}"
           releaseBody: |
-            Download the installer for your OS below.
+            아래에서 운영체제에 맞는 설치 파일을 받으세요.
 
-            **macOS:** open the .dmg and drag the app to Applications. If macOS says the app is damaged or from an unidentified developer, right-click the app and choose Open, or run `xattr -cr "/Applications/AI Coding Pet.app"`.
-            **Windows:** run the -setup.exe. If SmartScreen appears, click More info, then Run anyway.
+            **Windows:** `PosiliPet-windows-setup.exe` 를 실행하세요. SmartScreen 이 뜨면 "추가 정보" → "실행"을 누르세요.
+            **macOS:** `PosiliPet-macos.dmg` 를 열어 앱을 응용 프로그램 폴더로 끌어 놓으세요. 손상되었거나 확인되지 않은 개발자라고 나오면 앱을 오른쪽 클릭 → 열기를 누르거나 `xattr -cr "/Applications/포실이펫.app"` 을 실행하세요.
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      # 포실이 웹의 다운로드 버튼이 버전과 상관없이 같은 주소를 쓰도록
+      # 이름이 고정된 설치 파일을 하나 더 올린다:
+      #   releases/latest/download/PosiliPet-windows-setup.exe
+      #   releases/latest/download/PosiliPet-macos.dmg
+      - name: Upload fixed-name installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            src=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -n 1)
+            dest="PosiliPet-windows-setup.exe"
+          else
+            src=$(ls src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg | head -n 1)
+            dest="PosiliPet-macos.dmg"
+          fi
+          cp "$src" "$dest"
+          gh release upload "${{ github.ref_name }}" "$dest" --clobber --repo "${{ github.repository }}"
