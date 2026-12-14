@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "포실이펫",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "dev.aicodingpet.pet",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -36,7 +36,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg", "nsis", "msi"],
+    "targets": [
+      "app",
+      "dmg",
+      "nsis",
+      "msi"
+    ],
     "category": "DeveloperTool",
     "shortDescription": "포실이 오늘 할 일과 뽀모도로를 함께하는 데스크톱 펫",
     "icon": [
@@ -46,15 +51,28 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "macOS": { "minimumSystemVersion": "11.0" },
-    "windows": { "nsis": { "installMode": "currentUser" } },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "wix": {
+        "language": "ko-KR"
+      }
+    },
     "createUpdaterArtifacts": true
   },
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERCMzM2RTZCMjdCRDJCQzgKUldUSUs3MG5hMjR6MisxYkxZNXZTdHF3eVF3ZzV3TmZhSTBpWWNPTGR3R3R3dUUwL1J2dWlnSjIK",
-      "endpoints": ["https://github.com/youngryul/claudePet/releases/latest/download/latest.json"],
-      "windows": { "installMode": "passive" }
+      "endpoints": [
+        "https://github.com/youngryul/claudePet/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   }
 }
