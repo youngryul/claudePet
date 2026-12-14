@@ -3,6 +3,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { backend, inTauri, on } from "@/lib/backend";
 import { resolvePetState } from "@/pet/PetStateMachine";
 import { useWorkMoments } from "@/pet/useWorkMoments";
+import { usePosilyMoments } from "@/posily/usePosilyMoments";
 import { useDocumentLang, useT } from "@/i18n";
 import { getSkin } from "@/pet/skins";
 import { setBaseSize } from "@/platform/petWindow";
@@ -15,6 +16,7 @@ const PET = 150;
 const DRAG_THRESHOLD = 4;
 
 const openDashboard = () => void backend.openDashboard("dashboard");
+const openToday = () => void backend.openToday();
 
 export function PetWindow() {
   const settings = useSettings((s) => s.settings);
@@ -29,10 +31,10 @@ export function PetWindow() {
   const base = useMemo(() => ({ width: Math.round(BASE * scale), height: Math.round(BASE * scale) }), [scale]);
 
   const { lunch, cheer } = useWorkMoments();
+  const { focus, celebrate, bubble } = usePosilyMoments();
   const resolution = useMemo(
-    () =>
-      resolvePetState({ activity: status.activity, lunch, cheer }),
-    [status, lunch, cheer],
+    () => resolvePetState({ activity: status.activity, lunch, cheer, focus, celebrate }),
+    [status, lunch, cheer, focus, celebrate],
   );
   const Skin = getSkin(settings.pet.skin).Renderer;
 
@@ -67,7 +69,8 @@ export function PetWindow() {
   }, [reportHit]);
 
   // ----- click vs drag -----
-  // A click opens the dashboard; the pet window itself never moves or resizes.
+  // 클릭하면 펫 옆에 오늘 할 일 창을 연다 (펫 창은 움직이거나 커지지 않는다).
+  // 오른쪽 클릭은 대시보드.
   useEffect(() => {
     const move = (e: MouseEvent) => {
       const p = press.current;
@@ -80,7 +83,7 @@ export function PetWindow() {
     const up = () => {
       const p = press.current;
       press.current = null;
-      if (p && !p.dragging) openDashboard();
+      if (p && !p.dragging) openToday();
     };
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);
@@ -103,6 +106,7 @@ export function PetWindow() {
           scale={scale}
           // Just above the cat's ears (the art fills the lower ~80% of the skin box).
           bottom={6 * scale + PET * scale * 0.86}
+          override={bubble}
         />
         <div
           ref={hitRef}

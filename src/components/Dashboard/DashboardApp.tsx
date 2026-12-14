@@ -42,7 +42,7 @@ export function DashboardApp() {
     <div className="flex h-full flex-col">
       <nav className="flex items-center gap-1 border-b px-5 pt-3" style={{ borderColor: "var(--border)", background: "var(--surface)" }}>
         <div className="mr-4 flex items-center gap-2 pb-2.5 font-bold">
-          <span aria-hidden>🌱</span> AI Coding Pet
+          <span aria-hidden>🥔</span> {t.appName}
         </div>
         {tabs.map((x) => (
           <button

@@ -1,5 +1,6 @@
 //! Window management for the pet overlay and the dashboard.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub fn set_pet_visible(app: &AppHandle, visible: bool) {
@@ -20,7 +21,7 @@ pub fn open_dashboard(app: &AppHandle, tab: Option<&str>) {
             None => "index.html".into(),
         };
         let built = WebviewWindowBuilder::new(app, "dashboard", WebviewUrl::App(url.into()))
-            .title("AI Coding Pet")
+            .title("포실이펫")
             .inner_size(920.0, 680.0)
             .min_inner_size(720.0, 520.0)
             .center()
@@ -34,6 +35,106 @@ pub fn open_dashboard(app: &AppHandle, tab: Option<&str>) {
     if let Some(t) = tab {
         let _ = app.emit_to("dashboard", "dashboard://navigate", t);
     }
+}
+
+/// 오늘 할 일 창 크기 (논리 px)
+const TODAY_WIDTH: f64 = 320.0;
+const TODAY_HEIGHT: f64 = 440.0;
+/// 펫과 오늘 할 일 창 사이 간격 (논리 px)
+const TODAY_GAP: f64 = 8.0;
+
+/// 오늘 할 일 창을 마지막으로 숨긴 시각 (ms)
+static TODAY_HIDDEN_AT: AtomicU64 = AtomicU64::new(0);
+/// 펫을 눌러 창을 닫을 때는 포커스를 잃어 먼저 숨겨진 뒤 토글이 온다.
+/// 숨긴 지 이 시간 안의 토글은 "닫기"로 보고 다시 열지 않는다.
+const TODAY_REOPEN_GUARD_MS: u64 = 400;
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+/// 오늘 할 일 창 숨기기 (창이 포커스를 잃거나 Esc 를 눌렀을 때)
+pub fn hide_today(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("today") {
+        if win.is_visible().unwrap_or(false) {
+            TODAY_HIDDEN_AT.store(now_ms(), Ordering::Relaxed);
+            let _ = win.hide();
+        }
+    }
+}
+
+/// 펫을 누르면 여는 오늘 할 일 창. 펫 창은 크기·위치를 바꾸지 않고(예전 팝오버의
+/// 점프 문제), 별도 창을 펫 옆에 띄운다. 이미 보이면 숨긴다.
+pub fn toggle_today(app: &AppHandle) {
+    if let Some(win) = app.get_webview_window("today") {
+        if win.is_visible().unwrap_or(false) {
+            hide_today(app);
+            return;
+        }
+        if now_ms().saturating_sub(TODAY_HIDDEN_AT.load(Ordering::Relaxed)) < TODAY_REOPEN_GUARD_MS {
+            return;
+        }
+        place_today(app, &win);
+        let _ = win.show();
+        let _ = win.set_focus();
+        let _ = app.emit_to("today", "today://opened", ());
+        return;
+    }
+
+    let built = WebviewWindowBuilder::new(app, "today", WebviewUrl::App("index.html".into()))
+        .title("포실이펫 · 오늘 할 일")
+        .inner_size(TODAY_WIDTH, TODAY_HEIGHT)
+        .resizable(false)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .visible_on_all_workspaces(true)
+        .visible(false)
+        .build();
+    match built {
+        Ok(win) => {
+            place_today(app, &win);
+            let _ = win.show();
+            let _ = win.set_focus();
+        }
+        Err(e) => log::error!("failed to open today window: {e}"),
+    }
+}
+
+/// 펫 왼쪽(공간이 없으면 오른쪽)에 펫 아래쪽과 맞춰 놓고, 화면 작업 영역 안으로 당긴다.
+fn place_today(app: &AppHandle, win: &tauri::WebviewWindow) {
+    let Some(pet) = app.get_webview_window("pet") else {
+        let _ = win.center();
+        return;
+    };
+    let (Ok(pos), Ok(size), Ok(scale)) = (pet.outer_position(), pet.outer_size(), pet.scale_factor())
+    else {
+        let _ = win.center();
+        return;
+    };
+    let w = (TODAY_WIDTH * scale).round() as i32;
+    let h = (TODAY_HEIGHT * scale).round() as i32;
+    let gap = (TODAY_GAP * scale).round() as i32;
+    let pet_w = size.width as i32;
+    let pet_h = size.height as i32;
+
+    let mut x = pos.x - w - gap;
+    let mut y = pos.y + pet_h - h;
+
+    if let Ok(Some(monitor)) = pet.current_monitor() {
+        let area = monitor.work_area();
+        let (ax, ay) = (area.position.x, area.position.y);
+        let (aw, ah) = (area.size.width as i32, area.size.height as i32);
+        if x < ax {
+            x = pos.x + pet_w + gap;
+        }
+        x = x.clamp(ax, (ax + aw - w).max(ax));
+        y = y.clamp(ay, (ay + ah - h).max(ay));
+    }
+    let _ = win.set_position(tauri::PhysicalPosition::new(x, y));
 }
 
 /// Keep the pet above other windows. On macOS the regular "always on top" level

@@ -13,6 +13,7 @@ pub struct TrayHandles {
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     let status = MenuItem::with_id(app, "status", "○ Claude Offline", false, None::<&str>)?;
+    let today = MenuItem::with_id(app, "today", "오늘 할 일", true, None::<&str>)?;
     let dashboard = MenuItem::with_id(app, "dashboard", "Open Dashboard", true, None::<&str>)?;
     let show = MenuItem::with_id(app, "show_pet", "Show Pet", true, None::<&str>)?;
     let hide = MenuItem::with_id(app, "hide_pet", "Hide Pet", true, None::<&str>)?;
@@ -33,7 +34,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         true,
         None::<&str>,
     )?;
-    let quit = MenuItem::with_id(app, "quit", "Quit AI Coding Pet", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "포실이펫 종료", true, None::<&str>)?;
     let sep = || PredefinedMenuItem::separator(app);
 
     let menu = Menu::with_items(
@@ -41,6 +42,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         &[
             &status,
             &sep()?,
+            &today,
             &dashboard,
             &show,
             &hide,
@@ -57,10 +59,11 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     TrayIconBuilder::with_id("main")
         .icon(icon)
         .icon_as_template(true)
-        .tooltip("AI Coding Pet")
+        .tooltip("포실이펫")
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| match event.id().as_ref() {
+            "today" => crate::windows::toggle_today(app),
             "dashboard" => crate::windows::open_dashboard(app, Some("dashboard")),
             "settings" => crate::windows::open_dashboard(app, Some("settings")),
             "show_pet" => crate::windows::set_pet_visible(app, true),
@@ -102,7 +105,7 @@ pub fn set_status(app: &AppHandle, label: &str) {
         let _ = h.status.set_text(label);
     }
     if let Some(tray) = app.tray_by_id("main") {
-        let _ = tray.set_tooltip(Some(format!("AI Coding Pet — {label}")));
+        let _ = tray.set_tooltip(Some(format!("포실이펫 — {label}")));
     }
 }
 

@@ -3,6 +3,7 @@ import type { Dict } from "./en";
 
 export const ko: Dict = {
   locale: "ko-KR",
+  appName: "포실이펫",
 
   tabs: { dashboard: "대시보드", connect: "연결", settings: "설정", dev: "개발자" },
 
@@ -49,7 +50,7 @@ export const ko: Dict = {
     codex_hook: "Codex hooks에서 받은 값",
     codex_rollout: "Codex 세션 기록에서 읽은 값",
     process_probe: "로컬 프로세스 확인",
-    derived: "AI Coding Pet이 추정한 값",
+    derived: "포실이펫이 추정한 값",
     mock: "개발자 모드 가짜 값",
     unavailable: "제공되지 않음",
   },
@@ -140,7 +141,7 @@ export const ko: Dict = {
     last7: "최근 7일",
     allTime: (time, sessions, lines) => `전체: ${time} · 세션 ${sessions}개 · +${lines}줄`,
     footnote:
-      "요금제 한도(5시간 / 주간)는 Claude Code가 알려 주는 Claude 구독 사용량 비율이에요. 토큰 수가 아니며, Pro/Max 요금제에서 세션의 첫 응답 이후에만 표시돼요. 컨텍스트는 현재 대화의 컨텍스트 창이 얼마나 찼는지를 나타내요. ≈ 표시가 붙은 값은 AI Coding Pet이 추정한 값이에요.",
+      "요금제 한도(5시간 / 주간)는 Claude Code가 알려 주는 Claude 구독 사용량 비율이에요. 토큰 수가 아니며, Pro/Max 요금제에서 세션의 첫 응답 이후에만 표시돼요. 컨텍스트는 현재 대화의 컨텍스트 창이 얼마나 찼는지를 나타내요. ≈ 표시가 붙은 값은 포실이펫이 추정한 값이에요.",
   },
 
   chart: {
@@ -180,7 +181,7 @@ export const ko: Dict = {
 
   connect: {
     title: "Claude Code 연결",
-    intro1: "AI Coding Pet은 이 컴퓨터에서 Claude Code의 공식 ",
+    intro1: "포실이펫은 이 컴퓨터에서 Claude Code의 공식 ",
     intro2: " JSON과 ",
     intro3: " 이벤트를 읽어요. 다른 곳으로는 아무것도 보내지 않아요.",
     step1: "Claude Code 설치 확인",
@@ -201,7 +202,7 @@ export const ko: Dict = {
     reviewChanges: "변경 내용 확인: ",
     nothingToChange: "바꿀 내용이 없어요. 이미 최신 상태예요.",
     keepNote:
-      "다른 설정은 모두 그대로 유지돼요. 쓰기 전에 현재 파일을 백업하고, 연결 해제 시에는 AI Coding Pet이 추가한 항목만 지워요.",
+      "다른 설정은 모두 그대로 유지돼요. 쓰기 전에 현재 파일을 백업하고, 연결 해제 시에는 포실이펫이 추가한 항목만 지워요.",
     showJson: "적용 후 파일 보기",
     hideJson: "적용 후 파일 숨기기",
     before: "변경 전",
@@ -255,7 +256,7 @@ export const ko: Dict = {
     connected: (n) => `연결됨 (hooks ${n}개).`,
     step5: "Codex에서 hooks 승인",
     trustHint:
-      "Codex는 승인한 hooks만 실행해요. 연결한 뒤 Codex CLI에서 /hooks를 열어 AI Coding Pet hooks를 신뢰(Trust)하세요 (Codex 앱에서는 설정 > Hooks). 다시 연결하면 명령이 바뀌므로 한 번 더 승인해야 해요.",
+      "Codex는 승인한 hooks만 실행해요. 연결한 뒤 Codex CLI에서 /hooks를 열어 포실이펫 hooks를 신뢰(Trust)하세요 (Codex 앱에서는 설정 > Hooks). 다시 연결하면 명령이 바뀌므로 한 번 더 승인해야 해요.",
     arriving: "연결됐어요. Codex 이벤트가 들어오고 있어요.",
     connectBtn: "hooks 연결",
     addedHooks:
@@ -263,5 +264,48 @@ export const ko: Dict = {
     addedUsage:
       "hook 명령은 세션 기록에서 토큰 수, 컨텍스트 창 크기, 5시간·주간 한도 퍼센트만 읽어요. 프롬프트, 답변, 도구 입출력, 폴더 경로는 버려요.",
     exe: "실행 파일: ",
+  },
+  posily: {
+    title: "포실이",
+    today: "오늘 할 일",
+    refresh: "새로고침",
+    close: "닫기",
+    connectTitle: "포실이 연결",
+    connectIntro: "포실이 웹 › 설정 › Claude 연결에서 ‘포실이펫’ 이름으로 키를 발급해 여기에 붙여 넣어요.",
+    keyPlaceholder: "psl_…",
+    connectBtn: "연결",
+    connecting: "확인 중…",
+    connected: "연결됨",
+    disconnect: "연결 해제",
+    disconnectConfirm: "포실이 연결을 해제할까요? 키는 포실이에서 폐기하기 전까지 그대로 유효해요.",
+    settingsHint: "펫을 누르면 오늘 할 일을 보여 주고, 집중 타이머 기록을 포실이에 저장해요.",
+    empty: "오늘 할 일이 없어요. 포실이에서 백로그의 할 일을 오늘로 옮겨 보세요.",
+    loading: "불러오는 중…",
+    keyTask: "핵심 할 일",
+    startFocus: "집중 시작",
+    focusWithout: "할 일 없이 집중",
+    focus: "집중",
+    pause: "일시정지",
+    resume: "계속",
+    finish: "끝내고 기록",
+    cancel: "취소",
+    cancelConfirm: "정말 취소",
+    minutes: (m: number) => `${m}분`,
+    tooShort: "1분보다 짧은 기록은 저장하지 않아요.",
+    pending: (n: number) => `전송 대기 ${n}건`,
+    saved: (time: string, jelly: number) => (jelly > 0 ? `${time} 기록 완료 · 젤리 +${jelly} 🍬` : `${time} 기록 완료`),
+    queued: (time: string) => `${time} 기록은 연결되면 저장할게요`,
+    completedJelly: (jelly: number) => (jelly > 0 ? `완료! 젤리 +${jelly} 🍬` : "완료!"),
+    categories: { coding: "코딩", study: "공부", book: "책", exercise: "운동" },
+    errors: {
+      invalid_key: "키가 틀렸거나 폐기되었어요. 포실이에서 새 키를 발급해 주세요.",
+      bad_format: "포실이 키 모양이 아니에요 (psl_ 로 시작해요).",
+      network: "포실이에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.",
+      rate_limited: "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+      task_not_found: "할 일이 사라졌어요. 목록을 새로고침해 주세요.",
+      unknown: "문제가 생겼어요.",
+    },
+    bubbleFocus: (clock: string) => `🍅 ${clock}`,
+    bubblePaused: (clock: string) => `⏸ ${clock}`,
   },
 };

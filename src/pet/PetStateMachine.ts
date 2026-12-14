@@ -12,6 +12,10 @@ export interface PetContext {
   lunch?: boolean;
   /** A cheer-up minute of the work schedule (see `isCheerTime`). */
   cheer?: boolean;
+  /** 포실이 집중 타이머가 흐르는 중 */
+  focus?: boolean;
+  /** 포실이 할 일 완료·집중 기록 직후 잠깐 */
+  celebrate?: boolean;
 }
 
 export interface PetRule {
@@ -24,6 +28,20 @@ export interface PetRule {
 const is = (...a: AIActivityState[]) => (c: PetContext) => a.includes(c.activity);
 
 export const PET_RULES: PetRule[] = [
+  // 포실이 순간도 주의가 필요한 일(오류, 권한 요청)만 빼고 이긴다.
+  // 할 일을 끝낸 직후의 축하 > 집중 중 > 점심·응원 시간.
+  {
+    id: "posily-celebrate",
+    priority: 1200,
+    state: "celebrating",
+    when: (c) => !!c.celebrate && c.activity !== "error" && c.activity !== "waiting",
+  },
+  {
+    id: "posily-focus",
+    priority: 1150,
+    state: "coding",
+    when: (c) => !!c.focus && c.activity !== "error" && c.activity !== "waiting",
+  },
   // Schedule moments win over everything except what needs attention (an error, a prompt).
   {
     id: "lunch",

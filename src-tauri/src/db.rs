@@ -124,6 +124,12 @@ impl Db {
         )?;
         Ok(())
     }
+
+    pub fn kv_delete(&self, key: &str) -> rusqlite::Result<()> {
+        let c = self.0.lock().unwrap();
+        c.execute("DELETE FROM kv WHERE key = ?1", [key])?;
+        Ok(())
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -5,6 +5,7 @@ import { PROVIDER_INFO } from "@/providers/registry";
 import { LANGUAGES, useT, type Lang } from "@/i18n";
 import { PET_SKINS } from "@/pet/skins";
 import { useSettings, type AppSettings } from "@/stores/settingsStore";
+import { PosilySettings } from "./PosilySettings";
 import { ScheduleSettings } from "./ScheduleSettings";
 import { SyncSettings } from "./SyncSettings";
 
@@ -68,6 +69,8 @@ export function Settings() {
   return (
     <div className="max-w-2xl space-y-5">
       <h2 className="text-[18px] font-bold">{L.title}</h2>
+
+      <PosilySettings />
 
       <section className="card px-4 py-1">
         <Row label={L.language} hint={L.languageHint}>

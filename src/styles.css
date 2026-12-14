@@ -46,6 +46,37 @@ body,
 body.is-dashboard {
   background: var(--bg);
 }
+/* 포실이 오늘 할 일 창 (테두리 없는 작은 창) */
+body.is-today {
+  background: var(--surface);
+  overflow: hidden;
+  font-size: 13px;
+}
+.today {
+  border: 1px solid var(--border);
+}
+.today header {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.icon-btn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.icon-btn:disabled {
+  opacity: 0.5;
+}
 body.is-pet {
   background: transparent;
   overflow: hidden;

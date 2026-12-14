@@ -195,6 +195,14 @@ export interface SyncStatus {
   lastError: string | null;
 }
 
+/** 펫 창의 작은 저장소 이름 (Rust `posily::STORE_NAMES` 와 같아야 한다) */
+export type PosilyStoreName = "timer" | "pending";
+
+function browserSet(key: string, value: string | null) {
+  if (value === null) localStorage.removeItem(key);
+  else localStorage.setItem(key, value);
+}
+
 const browserSyncStatus: SyncStatus = {
   account: { id: "preview-account", email: "you@example.com" },
   folder: null,
@@ -273,6 +281,18 @@ export const backend = {
   codexApply: (action: "connect" | "disconnect", baseHash: string) =>
     call<CodexApplyResult>("codex_apply", { action, baseHash }),
   codexTestConnection: () => call<CodexConnectionTest>("codex_test_connection"),
+
+  // ----- 포실이 연결 (키는 설정과 따로 Rust SQLite 에 보관) -----
+  // 브라우저 미리보기(npm run dev)에서는 localStorage 로 흉내 낸다.
+  posilyGetKey: () => call<string | null>("posily_get_key", undefined, localStorage.getItem("posily_key")),
+  posilySetKey: (key: string | null) =>
+    inTauri ? call<void>("posily_set_key", { key }) : Promise.resolve(browserSet("posily_key", key)),
+  posilyStoreGet: (name: PosilyStoreName) =>
+    call<string | null>("posily_store_get", { name }, localStorage.getItem(`posily_store_${name}`)),
+  posilyStoreSet: (name: PosilyStoreName, value: string | null) =>
+    inTauri ? call<void>("posily_store_set", { name, value }) : Promise.resolve(browserSet(`posily_store_${name}`, value)),
+  openToday: () => call<void>("open_today"),
+  hideToday: () => call<void>("hide_today"),
 
   syncStatus: () => call<SyncStatus>("sync_status", undefined, browserSyncStatus),
   syncSetFolder: (path: string | null) =>

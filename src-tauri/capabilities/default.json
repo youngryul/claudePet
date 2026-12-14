@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Capabilities for the pet and dashboard windows",
-  "windows": ["pet", "dashboard"],
+  "description": "Capabilities for the pet, dashboard and today windows",
+  "windows": ["pet", "dashboard", "today"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

@@ -30,7 +30,18 @@ function countdownText(phase: WorkPhase, t: Dict): string | null {
  * Speech bubble above the pet: work-day countdown, now and then replaced by a random
  * cheer. Purely visual: it sits outside the pet's hit area, so clicks pass through.
  */
-export function SpeechBubble({ schedule, scale, bottom }: { schedule: WorkSchedule; scale: number; bottom: number }) {
+export function SpeechBubble({
+  schedule,
+  scale,
+  bottom,
+  override,
+}: {
+  schedule: WorkSchedule;
+  scale: number;
+  bottom: number;
+  /** 있으면 근무 말풍선 대신 이 문구를 보인다 (포실이 집중 타이머·젤리 알림) */
+  override?: { key: string; text: string } | null;
+}) {
   const t = useT();
   const [now, setNow] = useState(() => new Date());
   const [cheer, setCheer] = useState<number | null>(null);
@@ -65,7 +76,11 @@ export function SpeechBubble({ schedule, scale, bottom }: { schedule: WorkSchedu
     };
   }, [schedule.cheers, working, cheerCount]);
 
-  const text = cheer !== null && working ? t.bubble.cheers[cheer % cheerCount] : countdownText(phase, t);
+  const text = override
+    ? override.text
+    : cheer !== null && working
+      ? t.bubble.cheers[cheer % cheerCount]
+      : countdownText(phase, t);
   if (!text) return null;
 
   return (
@@ -73,7 +88,7 @@ export function SpeechBubble({ schedule, scale, bottom }: { schedule: WorkSchedu
     <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom }}>
       <div
         // Pop in when the message kind changes, not on every minute tick.
-        key={cheer !== null && working ? `cheer-${cheer}` : phase.kind}
+        key={override ? `posily-${override.key}` : cheer !== null && working ? `cheer-${cheer}` : phase.kind}
         className="speech-bubble relative text-center"
         style={{ fontSize: 11 * Math.max(scale, 0.85), maxWidth: "96%" }}
         aria-live="polite"

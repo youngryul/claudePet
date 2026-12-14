@@ -1,4 +1,4 @@
-//! AI Coding Pet — Tauri backend.
+//! 포실이펫 (구 AI Coding Pet) — Tauri backend.
 //!
 //! Responsibilities of the Rust layer (kept deliberately thin):
 //! transport (collector), persistence (SQLite), OS integration (windows, tray,
@@ -11,6 +11,7 @@ pub mod collector;
 pub mod db;
 pub mod paths;
 pub mod platform;
+pub mod posily;
 pub mod process;
 pub mod sync;
 pub mod tray;
@@ -219,6 +220,10 @@ pub fn run() {
                 api.prevent_close();
                 let _ = window.hide();
             }
+            ("today", WindowEvent::CloseRequested { api, .. }) => {
+                api.prevent_close();
+                windows::hide_today(window.app_handle());
+            }
             ("dashboard", WindowEvent::Destroyed) => {
                 platform::set_dock_visible(window.app_handle(), false);
             }
@@ -252,9 +257,15 @@ pub fn run() {
             codex::codex_test_connection,
             sync::sync_status,
             sync::sync_set_folder,
+            posily::posily_get_key,
+            posily::posily_set_key,
+            posily::posily_store_get,
+            posily::posily_store_set,
+            posily::open_today,
+            posily::hide_today,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building AI Coding Pet")
+        .expect("error while building 포실이펫")
         .run(|app, event| {
             // Keep running in the tray when the dashboard is closed.
             match event {

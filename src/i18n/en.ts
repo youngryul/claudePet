@@ -4,6 +4,7 @@ import type { AIStatus, Metric } from "@/providers/core/types";
 
 export const en = {
   locale: "en-US",
+  appName: "Posili Pet",
 
   tabs: { dashboard: "Dashboard", connect: "Connect", settings: "Settings", dev: "Developer" },
 
@@ -50,7 +51,7 @@ export const en = {
     codex_hook: "Reported by Codex hooks",
     codex_rollout: "Read from the Codex session log",
     process_probe: "Local process check",
-    derived: "Estimated by AI Coding Pet",
+    derived: "Estimated by Posili Pet",
     mock: "Developer mode mock value",
     unavailable: "Not provided",
   } as Record<Metric["source"], string>,
@@ -141,7 +142,7 @@ export const en = {
     last7: "Last 7 days",
     allTime: (time: string, sessions: string, lines: string) => `All time: ${time} · ${sessions} sessions · +${lines} lines`,
     footnote:
-      "Plan limits (5-hour / weekly) are percentages of your Claude subscription reported by Claude Code; they are not token counts and only appear for Pro/Max plans after the first response in a session. Context is how full the current conversation's context window is. Values marked ≈ are estimated by AI Coding Pet.",
+      "Plan limits (5-hour / weekly) are percentages of your Claude subscription reported by Claude Code; they are not token counts and only appear for Pro/Max plans after the first response in a session. Context is how full the current conversation's context window is. Values marked ≈ are estimated by Posili Pet.",
   },
 
   chart: {
@@ -181,7 +182,7 @@ export const en = {
 
   connect: {
     title: "Connect Claude Code",
-    intro1: "AI Coding Pet reads Claude Code's official ",
+    intro1: "Posili Pet reads Claude Code's official ",
     intro2: " JSON and ",
     intro3: " events on this computer. Nothing is sent anywhere else.",
     step1: "Claude Code installed",
@@ -202,7 +203,7 @@ export const en = {
     reviewChanges: "Review changes to ",
     nothingToChange: "Nothing to change - already up to date.",
     keepNote:
-      "All your other settings are kept as-is. A backup of the current file is saved before writing, and Disconnect removes only what AI Coding Pet added.",
+      "All your other settings are kept as-is. A backup of the current file is saved before writing, and Disconnect removes only what Posili Pet added.",
     showJson: "Show the resulting file",
     hideJson: "Hide the resulting file",
     before: "before",
@@ -233,7 +234,7 @@ export const en = {
   codexConnect: {
     title: "Connect Codex",
     intro:
-      "No setup needed. AI Coding Pet follows the session logs Codex (app, CLI or IDE extension) keeps on this computer and reads only progress and token / limit numbers. Prompts and replies are never read out, and nothing is sent anywhere else.",
+      "No setup needed. Posili Pet follows the session logs Codex (app, CLI or IDE extension) keeps on this computer and reads only progress and token / limit numbers. Prompts and replies are never read out, and nothing is sent anywhere else.",
     step1: "Codex installed",
     configFound: "Codex folder found.",
     notFound: "Not found. Install Codex first: https://developers.openai.com/codex",
@@ -256,7 +257,7 @@ export const en = {
     connected: (n: number) => `Connected (${n} hooks).`,
     step5: "Approve the hooks in Codex",
     trustHint:
-      "Codex only runs hooks you have approved. After connecting, open /hooks in the Codex CLI and trust the AI Coding Pet hooks (in the Codex app: Settings > Hooks). Approve again after reconnecting, since the commands change.",
+      "Codex only runs hooks you have approved. After connecting, open /hooks in the Codex CLI and trust the Posili Pet hooks (in the Codex app: Settings > Hooks). Approve again after reconnecting, since the commands change.",
     arriving: "Connected. Codex events are arriving.",
     connectBtn: "Connect hooks",
     addedHooks:
@@ -264,6 +265,49 @@ export const en = {
     addedUsage:
       "The hook command reads only token counts, the context window size and the 5h / weekly limit percentages from the session log. Prompts, replies, tool input/output and folders are dropped.",
     exe: "Executable: ",
+  },
+  posily: {
+    title: "Posili",
+    today: "Today's tasks",
+    refresh: "Refresh",
+    close: "Close",
+    connectTitle: "Connect Posili",
+    connectIntro: "Issue a key named 'Posili Pet' in Posili (web) › Settings › Claude connection and paste it here.",
+    keyPlaceholder: "psl_…",
+    connectBtn: "Connect",
+    connecting: "Checking…",
+    connected: "Connected",
+    disconnect: "Disconnect",
+    disconnectConfirm: "Disconnect Posili? The key stays valid in Posili until you revoke it there.",
+    settingsHint: "Shows today's tasks when you click the pet and saves focus timers to Posili.",
+    empty: "Nothing for today. Move tasks from the backlog in Posili.",
+    loading: "Loading…",
+    keyTask: "Key task",
+    startFocus: "Start focus",
+    focusWithout: "Focus without a task",
+    focus: "Focus",
+    pause: "Pause",
+    resume: "Resume",
+    finish: "Finish & save",
+    cancel: "Cancel",
+    cancelConfirm: "Really cancel?",
+    minutes: (m: number) => `${m} min`,
+    tooShort: "Sessions under a minute aren't saved.",
+    pending: (n: number) => `${n} waiting to upload`,
+    saved: (time: string, jelly: number) => (jelly > 0 ? `Saved ${time} · +${jelly} jelly 🍬` : `Saved ${time}`),
+    queued: (time: string) => `${time} will be saved when online`,
+    completedJelly: (jelly: number) => (jelly > 0 ? `Done! +${jelly} jelly 🍬` : "Done!"),
+    categories: { coding: "Coding", study: "Study", book: "Reading", exercise: "Exercise" },
+    errors: {
+      invalid_key: "This key is wrong or was revoked. Issue a new one in Posili.",
+      bad_format: "That doesn't look like a Posili key (it starts with psl_).",
+      network: "Can't reach Posili. Check your connection.",
+      rate_limited: "Too many requests. Try again in a moment.",
+      task_not_found: "That task no longer exists. Refresh the list.",
+      unknown: "Something went wrong.",
+    },
+    bubbleFocus: (clock: string) => `🍅 ${clock}`,
+    bubblePaused: (clock: string) => `⏸ ${clock}`,
   },
 };
 

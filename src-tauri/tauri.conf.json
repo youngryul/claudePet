@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "AI Coding Pet",
+  "productName": "포실이펫",
   "version": "0.1.13",
   "identifier": "dev.aicodingpet.pet",
   "build": {
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "pet",
-        "title": "AI Coding Pet",
+        "title": "포실이펫",
         "url": "index.html",
         "width": 220,
         "height": 220,
@@ -31,14 +31,14 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost https://dxerloskhvgmglxogtnw.supabase.co"
     }
   },
   "bundle": {
     "active": true,
     "targets": ["app", "dmg", "nsis", "msi"],
     "category": "DeveloperTool",
-    "shortDescription": "A desktop pet that reacts to your AI coding agent",
+    "shortDescription": "포실이 오늘 할 일과 뽀모도로를 함께하는 데스크톱 펫",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
