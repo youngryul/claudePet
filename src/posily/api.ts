@@ -6,9 +6,22 @@
 
 export const POSILY_API_BASE = "https://dxerloskhvgmglxogtnw.supabase.co/functions/v1/pet-api";
 
-/** 웹 타이머 카테고리와 같은 값 (포실이 src/constants/studyTimerCategories.js) */
-export const STUDY_CATEGORIES = ["coding", "study", "book", "exercise"] as const;
+/** 웹 포실이 타이머 카테고리와 같은 값·순서 (포실이 src/constants/studyTimerCategories.js) */
+export const STUDY_CATEGORIES = ["book", "study", "exercise", "coding"] as const;
 export type StudyCategory = (typeof STUDY_CATEGORIES)[number];
+export const DEFAULT_STUDY_CATEGORY: StudyCategory = "study";
+export const STUDY_CATEGORY_EMOJI: Record<StudyCategory, string> = { book: "📖", study: "📚", exercise: "🏃", coding: "💻" };
+
+export function normalizeStudyCategory(c: unknown): StudyCategory {
+  return STUDY_CATEGORIES.includes(c as StudyCategory) ? (c as StudyCategory) : DEFAULT_STUDY_CATEGORY;
+}
+
+/**
+ * study_sessions.source 값. 웹 포실이 타이머와 같은 값으로 저장해야 할 일 달력에 쌓인다
+ * (달력은 pomodoro 기록을 뺀다). 이 값을 모르는 옛 서버는 무시하고 pomodoro 로 저장한다.
+ */
+export const STUDY_TIMER_SOURCE = "study-timer";
+export type StudySource = typeof STUDY_TIMER_SOURCE | "pomodoro";
 
 export interface PosilyTask {
   id: string;
@@ -36,6 +49,7 @@ export interface StudySessionInput {
   durationSeconds: number;
   taskId?: string | null;
   category?: StudyCategory;
+  source?: StudySource;
   /** 재전송해도 한 번만 저장되도록 기록마다 만드는 uuid */
   clientId?: string;
 }

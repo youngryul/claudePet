@@ -1,12 +1,12 @@
 /**
- * 펫 창에서만 도는 뽀모도로 타이머 본체.
+ * 펫 창에서만 도는 포실이 타이머(스톱워치) 본체.
  * - 상태를 Rust SQLite(posily_store "timer")에 남겨 앱을 다시 켜도 이어진다.
  * - 끝난 기록은 대기열(posily_store "pending")에 넣고 포실이에 보낸다.
  *   네트워크가 끊기거나 키가 없으면 남겨 두었다가 1분마다, 키가 바뀌면 다시 보낸다.
  *   같은 기록을 두 번 보내도 서버가 clientId 로 한 번만 저장한다.
  */
 import { backend, broadcast, on } from "@/lib/backend";
-import { newClientId, PosilyError, posilyApi, type StudyCategory } from "./api";
+import { newClientId, PosilyError, posilyApi, STUDY_TIMER_SOURCE, type StudyCategory, type StudySource } from "./api";
 import * as T from "./timer";
 import {
   EVT_TIMER_COMMAND,
@@ -24,6 +24,8 @@ interface PendingSession {
   taskId: string | null;
   taskTitle: string | null;
   category: StudyCategory;
+  /** 없으면 이 기능 전에 쌓인 뽀모도로 기록 */
+  source?: StudySource;
   createdAt: number;
 }
 
@@ -77,6 +79,7 @@ function flush(): Promise<Set<string>> {
           durationSeconds: item.durationSeconds,
           taskId: item.taskId,
           category: item.category,
+          source: item.source ?? "pomodoro",
           clientId: item.clientId,
         });
         sent.add(item.clientId);
@@ -108,15 +111,16 @@ function flush(): Promise<Set<string>> {
   return flushing;
 }
 
-/** 끝난 타이머(src)의 기록을 대기열에 넣고 바로 보내 본다 */
+/** 끝난 타이머(src)의 기록을 대기열에 넣고 바로 보내 본다. 웹처럼 1초라도 흘렀으면 기록한다 */
 async function record(src: T.TimerState, seconds: number) {
-  if (seconds < T.MIN_SAVE_SEC) return;
+  if (seconds <= 0) return;
   const item: PendingSession = {
     clientId: newClientId(),
     durationSeconds: seconds,
     taskId: src.taskId,
     taskTitle: src.taskTitle,
     category: src.category,
+    source: STUDY_TIMER_SOURCE,
     createdAt: Date.now(),
   };
   pending = [...pending, item].slice(-MAX_PENDING);
@@ -127,13 +131,6 @@ async function record(src: T.TimerState, seconds: number) {
   if (!sent.has(item.clientId)) {
     notify({ durationSec: seconds, taskTitle: item.taskTitle, jellyAwarded: 0, queued: true });
   }
-}
-
-async function finish() {
-  const src = state;
-  // 저장 전에 상태를 먼저 비워서 1초 틱이 두 번 끝내지 않게 한다
-  await setState(T.IDLE_TIMER);
-  await record(src, src.durationSec);
 }
 
 async function apply(cmd: TimerCommand) {
@@ -148,6 +145,9 @@ async function apply(cmd: TimerCommand) {
       return;
     case "resume":
       await setState(T.resume(state, now));
+      return;
+    case "category":
+      await setState(T.setCategory(state, cmd.category));
       return;
     case "stop": {
       if (state.phase === "idle") return;
@@ -176,8 +176,9 @@ export async function startTimerHost(): Promise<() => void> {
   ]);
 
   const tick = setInterval(() => {
-    if (T.isFinished(state, Date.now())) {
-      queue = queue.then(finish).catch((e) => console.error("타이머 종료 실패:", e));
+    if (T.reachedLimit(state, Date.now())) {
+      // 서버 한도(4시간)에 닿으면 멈춰 두고 사용자가 완료를 누르길 기다린다
+      queue = queue.then(() => setState(T.pause(state, Date.now()))).catch((e) => console.error("타이머 멈춤 실패:", e));
     } else if (state.phase === "running") {
       publish();
     }

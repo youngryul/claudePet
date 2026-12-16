@@ -17,9 +17,11 @@ export const EVT_TIMER_SAVED = "timer://saved";
 export const EVT_TASK_COMPLETED = "posily://task-completed";
 
 export type TimerCommand =
-  | { type: "start"; taskId: string | null; taskTitle: string | null; minutes: number; category: StudyCategory }
+  | { type: "start"; taskId: string | null; taskTitle: string | null; category: StudyCategory }
   | { type: "pause" }
   | { type: "resume" }
+  /** 일시정지 중에만 바꿀 수 있다 (웹처럼 흐르는 동안은 잠김) */
+  | { type: "category"; category: StudyCategory }
   | { type: "stop"; save: boolean };
 
 export interface TimerSavedNotice {
