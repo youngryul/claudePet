@@ -60,6 +60,8 @@ To ship a release:
 2. Commit, then `git tag vX.Y.Z && git push origin main --tags`.
 3. When the workflow finishes, review the draft release and click **Publish**. Only published releases reach installed apps.
 
+**Changing `productName` makes the Windows installer treat the app as a different one** and install it next to the old copy. That happened with AI Coding Pet → 포실이펫; `src-tauri/windows/installer-hooks.nsh` and `src-tauri/src/legacy.rs` move hooks and autostart over and remove the old copy. Only the `-setup.exe` installer does this, not the `.msi`.
+
 Update packages are signed with a minisign key (separate from Apple/Windows code signing). The public key is in `tauri.conf.json`; the private key lives outside the repo and must be set as repo secrets `TAURI_SIGNING_PRIVATE_KEY` (key file contents) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (empty if none). **Losing the private key means existing installs can no longer be updated.** Local `npm run tauri:build` also needs `TAURI_SIGNING_PRIVATE_KEY` set (a path to the key file works).
 
 ## Claude Code integration

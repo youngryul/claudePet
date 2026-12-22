@@ -9,6 +9,7 @@ pub mod claude;
 pub mod codex;
 pub mod collector;
 pub mod db;
+pub mod legacy;
 pub mod memo;
 pub mod paths;
 pub mod platform;

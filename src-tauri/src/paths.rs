@@ -41,6 +41,17 @@ pub fn write_private_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Re
     std::fs::rename(&tmp, path)
 }
 
+/// Keep a copy of a config file we are about to patch, in `<data dir>/backups`.
+pub fn backup(prefix: &str, raw: &[u8]) -> Result<PathBuf, String> {
+    let dir = ensure_app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("backups");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(format!("{prefix}-{}.json", now_ms()));
+    std::fs::write(&path, raw).map_err(|e| format!("backup failed: {e}"))?;
+    Ok(path)
+}
+
 pub fn now_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

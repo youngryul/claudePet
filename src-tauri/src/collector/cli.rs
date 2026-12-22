@@ -40,6 +40,10 @@ pub fn try_run_cli() -> Option<i32> {
             let selftest = args.iter().any(|a| a == "--selftest");
             Some(run_codex_hook(selftest))
         }
+        // Run by the Windows installer before it removes the old "AI Coding Pet".
+        "migrate-legacy" => Some(crate::legacy::run_migration(
+            args.get(1).map(String::as_str),
+        )),
         _ => None,
     }
 }

@@ -208,14 +208,14 @@ pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
-struct SettingsFile {
-    path: PathBuf,
+pub(crate) struct SettingsFile {
+    pub(crate) path: PathBuf,
     exists: bool,
-    raw: Vec<u8>,
-    value: Value,
+    pub(crate) raw: Vec<u8>,
+    pub(crate) value: Value,
 }
 
-fn read_settings() -> Result<SettingsFile, String> {
+pub(crate) fn read_settings() -> Result<SettingsFile, String> {
     let path = settings_path().ok_or("cannot resolve the home directory")?;
     // Follow symlinks (dotfile managers) so we edit the real file.
     let path = std::fs::canonicalize(&path).unwrap_or(path);
@@ -389,12 +389,7 @@ pub fn claude_apply(action: String, base_hash: String) -> Result<ApplyResult, St
 
     let mut backup_path = None;
     if file.exists {
-        let dir = crate::paths::ensure_app_data_dir()
-            .map_err(|e| e.to_string())?
-            .join("backups");
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let backup = dir.join(format!("claude-settings-{}.json", crate::paths::now_ms()));
-        std::fs::write(&backup, &file.raw).map_err(|e| format!("backup failed: {e}"))?;
+        let backup = crate::paths::backup("claude-settings", &file.raw)?;
         backup_path = Some(backup.display().to_string());
     }
     if let Some(parent) = file.path.parent() {

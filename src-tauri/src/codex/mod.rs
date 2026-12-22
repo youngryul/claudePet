@@ -95,14 +95,14 @@ pub fn pet_commands() -> Result<CodexCommands, String> {
     })
 }
 
-struct HooksFile {
-    path: PathBuf,
+pub(crate) struct HooksFile {
+    pub(crate) path: PathBuf,
     exists: bool,
-    raw: Vec<u8>,
-    value: Value,
+    pub(crate) raw: Vec<u8>,
+    pub(crate) value: Value,
 }
 
-fn read_hooks() -> Result<HooksFile, String> {
+pub(crate) fn read_hooks() -> Result<HooksFile, String> {
     let path = hooks_path().ok_or("cannot resolve the home directory")?;
     let path = std::fs::canonicalize(&path).unwrap_or(path);
     match std::fs::read(&path) {
@@ -283,12 +283,7 @@ pub fn codex_apply(action: String, base_hash: String) -> Result<CodexApplyResult
     }
     let mut backup_path = None;
     if file.exists {
-        let dir = crate::paths::ensure_app_data_dir()
-            .map_err(|e| e.to_string())?
-            .join("backups");
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        let backup = dir.join(format!("codex-hooks-{}.json", crate::paths::now_ms()));
-        std::fs::write(&backup, &file.raw).map_err(|e| format!("backup failed: {e}"))?;
+        let backup = crate::paths::backup("codex-hooks", &file.raw)?;
         backup_path = Some(backup.display().to_string());
     }
     if let Some(parent) = file.path.parent() {
