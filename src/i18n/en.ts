@@ -81,6 +81,7 @@ export const en = {
     done: "Done for today! Great work 🎉",
     soonLunch: "Lunch is almost here! 🍱",
     soonLeave: "Almost time to go home! 🏡",
+    tasksLeft: (n: number) => (n > 0 ? `${n} task${n > 1 ? "s" : ""} left today 📋` : "All of today's tasks are done! 🎉"),
     cheers: [
       "You're doing great! 💪",
       "Drink some water 💧",

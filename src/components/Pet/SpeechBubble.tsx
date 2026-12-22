@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useT, type Dict } from "@/i18n";
 import { pickIndex, workPhase, type WorkPhase, type WorkSchedule } from "@/pet/workday";
+import { fetchTasksLeft } from "@/posily/tasksLeft";
 
 /** How often the bubble swaps the countdown for a cheer, and for how long. */
 const CHEER_EVERY_MS = 10 * 60_000;
 const CHEER_SHOW_MS = 15_000;
+/** Chance that a cheer turn shows the number of Posily tasks left today instead. */
+const TASKS_LEFT_CHANCE = 1 / 3;
 /** "Almost lunch / almost home" kicks in this many minutes before. */
 const SOON_MIN = 10;
+
+/** What a cheer turn shows: a random cheer, or how many of today's tasks are left. */
+type Cheer = { kind: "cheer"; index: number } | { kind: "tasks"; left: number };
 
 function countdownText(phase: WorkPhase, t: Dict): string | null {
   const dur = (min: number) => t.format.duration(Math.floor(min / 60), min % 60);
@@ -28,7 +34,7 @@ function countdownText(phase: WorkPhase, t: Dict): string | null {
 
 /**
  * Speech bubble above the pet: work-day countdown, now and then replaced by a random
- * cheer. Purely visual: it sits outside the pet's hit area, so clicks pass through.
+ * cheer or the number of tasks left today. Purely visual: it sits outside the pet's hit area, so clicks pass through.
  */
 export function SpeechBubble({
   schedule,
@@ -44,7 +50,7 @@ export function SpeechBubble({
 }) {
   const t = useT();
   const [now, setNow] = useState(() => new Date());
-  const [cheer, setCheer] = useState<number | null>(null);
+  const [cheer, setCheer] = useState<Cheer | null>(null);
   const lastCheer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -59,16 +65,26 @@ export function SpeechBubble({
   useEffect(() => {
     if (!schedule.cheers || !working) return;
     let hide: ReturnType<typeof setTimeout> | undefined;
-    const show = () => {
-      const i = pickIndex(cheerCount, lastCheer.current);
-      lastCheer.current = i;
-      setCheer(i);
+    let stopped = false;
+    const show = async () => {
+      // Asked only when it is about to be shown, so the count is fresh. Not connected,
+      // offline or nothing planned today: fall back to a normal cheer.
+      const left = Math.random() < TASKS_LEFT_CHANCE ? await fetchTasksLeft() : null;
+      if (stopped) return;
+      if (left !== null) {
+        setCheer({ kind: "tasks", left });
+      } else {
+        const index = pickIndex(cheerCount, lastCheer.current);
+        lastCheer.current = index;
+        setCheer({ kind: "cheer", index });
+      }
       clearTimeout(hide);
       hide = setTimeout(() => setCheer(null), CHEER_SHOW_MS);
     };
-    const first = setTimeout(show, 4_000); // a hello shortly after the pet appears
-    const every = setInterval(show, CHEER_EVERY_MS);
+    const first = setTimeout(() => void show(), 4_000); // a hello shortly after the pet appears
+    const every = setInterval(() => void show(), CHEER_EVERY_MS);
     return () => {
+      stopped = true;
       clearTimeout(first);
       clearTimeout(hide);
       clearInterval(every);
@@ -79,7 +95,9 @@ export function SpeechBubble({
   const text = override
     ? override.text
     : cheer !== null && working
-      ? t.bubble.cheers[cheer % cheerCount]
+      ? cheer.kind === "tasks"
+        ? t.bubble.tasksLeft(cheer.left)
+        : t.bubble.cheers[cheer.index % cheerCount]
       : countdownText(phase, t);
   if (!text) return null;
 
@@ -88,7 +106,7 @@ export function SpeechBubble({
     <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom }}>
       <div
         // Pop in when the message kind changes, not on every minute tick.
-        key={override ? `posily-${override.key}` : cheer !== null && working ? `cheer-${cheer}` : phase.kind}
+        key={override ? `posily-${override.key}` : cheer !== null && working ? (cheer.kind === "tasks" ? "tasks-left" : `cheer-${cheer.index}`) : phase.kind}
         className="speech-bubble relative text-center"
         style={{ fontSize: 11 * Math.max(scale, 0.85), maxWidth: "96%" }}
         aria-live="polite"
