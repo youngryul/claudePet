@@ -20,7 +20,7 @@ pub struct SavedPosition {
 #[derive(Default)]
 pub struct PositionState(pub Mutex<Option<SavedPosition>>);
 
-fn on_some_monitor(win: &WebviewWindow, p: SavedPosition) -> bool {
+pub(crate) fn on_some_monitor(win: &WebviewWindow, p: SavedPosition) -> bool {
     let size = win.outer_size().unwrap_or_default();
     // Require the window's centre to be inside a monitor.
     let cx = p.x + size.width as i32 / 2;
@@ -83,6 +83,7 @@ pub fn spawn_flusher(app: AppHandle) {
 }
 
 pub fn flush(app: &AppHandle) {
+    crate::memo::flush_geometry(app);
     let pending = app.state::<PositionState>().0.lock().unwrap().take();
     if let Some(p) = pending {
         if let Ok(json) = serde_json::to_string(&p) {

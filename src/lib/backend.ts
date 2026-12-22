@@ -5,6 +5,8 @@
  */
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { browserMemos } from "@/memo/browserMemos";
+import type { Memo, MemoColor } from "@/memo/types";
 import type { CollectorEvent, CollectorSnapshot } from "@/providers/claude/ClaudeTypes";
 
 export const inTauri = isTauri();
@@ -293,6 +295,33 @@ export const backend = {
     inTauri ? call<void>("posily_store_set", { name, value }) : Promise.resolve(browserSet(`posily_store_${name}`, value)),
   openToday: () => call<void>("open_today"),
   hideToday: () => call<void>("hide_today"),
+
+  // ----- 메모 (원본은 Rust SQLite. 바뀌면 모든 창에 `memo://changed` 가 간다) -----
+  memoList: () => call<Memo[]>("memo_list", undefined, browserMemos.list()),
+  memoGet: (id: string) => call<Memo | null>("memo_get", { id }, browserMemos.get(id)),
+  memoNew: async () => {
+    if (inTauri) return call<void>("memo_new");
+    window.open(`?window=memo-${browserMemos.create().id}`);
+  },
+  memoOpen: async (id: string) => {
+    if (inTauri) return call<void>("memo_open", { id });
+    window.open(`?window=memo-${id}`);
+  },
+  memoSave: async (id: string, content: string) =>
+    inTauri ? call<void>("memo_save", { id, content }) : browserMemos.patch(id, { content, updatedAt: Date.now() }),
+  memoSetColor: async (id: string, color: MemoColor) =>
+    inTauri ? call<void>("memo_set_color", { id, color }) : browserMemos.patch(id, { color }),
+  memoSetPinned: async (id: string, pinned: boolean) =>
+    inTauri ? call<void>("memo_set_pinned", { id, pinned }) : browserMemos.patch(id, { pinned }),
+  memoClose: async (id: string) => (inTauri ? call<void>("memo_close", { id }) : browserMemos.patch(id, { opened: false })),
+  memoDelete: async (id: string) => (inTauri ? call<void>("memo_delete", { id }) : browserMemos.remove(id)),
+  openMemoList: async () => {
+    if (inTauri) return call<void>("open_memo_list");
+    window.open("?window=memos");
+  },
+  memoPending: () => call<Memo[]>("memo_pending", undefined, []),
+  memoMarkSynced: (id: string, rev: number) => call<void>("memo_mark_synced", { id, rev }),
+  memoSetAccount: (account: string) => call<void>("memo_set_account", { account }),
 
   syncStatus: () => call<SyncStatus>("sync_status", undefined, browserSyncStatus),
   syncSetFolder: (path: string | null) =>

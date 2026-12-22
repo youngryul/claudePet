@@ -9,6 +9,7 @@ pub mod claude;
 pub mod codex;
 pub mod collector;
 pub mod db;
+pub mod memo;
 pub mod paths;
 pub mod platform;
 pub mod posily;
@@ -180,6 +181,7 @@ pub fn run() {
         .manage(sync::SyncState::default())
         .manage(ClickThroughState::default())
         .manage(PositionState::default())
+        .manage(memo::GeometryState::default())
         .manage(process::ProcessProbe::default())
         .manage(updater::UpdateState::default())
         .setup(move |app| {
@@ -201,6 +203,7 @@ pub fn run() {
             }
             platform::click_through::spawn(handle.clone());
             updater::spawn(handle.clone());
+            memo::restore(&handle);
             platform::placement::spawn_flusher(handle);
             Ok(())
         })
@@ -227,7 +230,7 @@ pub fn run() {
             ("dashboard", WindowEvent::Destroyed) => {
                 platform::set_dock_visible(window.app_handle(), false);
             }
-            _ => {}
+            _ => memo::on_window_event(window, event),
         })
         .invoke_handler(tauri::generate_handler![
             app_info,
@@ -263,6 +266,19 @@ pub fn run() {
             posily::posily_store_set,
             posily::open_today,
             posily::hide_today,
+            memo::memo_list,
+            memo::memo_get,
+            memo::memo_new,
+            memo::memo_open,
+            memo::memo_save,
+            memo::memo_set_color,
+            memo::memo_set_pinned,
+            memo::memo_close,
+            memo::memo_delete,
+            memo::memo_pending,
+            memo::memo_mark_synced,
+            memo::memo_set_account,
+            memo::open_memo_list,
         ])
         .build(tauri::generate_context!())
         .expect("error while building 포실이펫")

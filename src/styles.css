@@ -77,6 +77,74 @@ body.is-today {
 .icon-btn:disabled {
   opacity: 0.5;
 }
+/* 메모 (포스트잇). 종이 색이 밝아 다크 모드에서도 글자는 어둡게 둔다 */
+body.is-memo {
+  overflow: hidden;
+}
+.memo,
+.memo-dot {
+  --paper: #fff7c7;
+  --paper-head: #fbeb93;
+}
+.memo[data-color="green"],
+.memo-dot[data-color="green"] {
+  --paper: #e3f6dc;
+  --paper-head: #c4e8b8;
+}
+.memo[data-color="pink"],
+.memo-dot[data-color="pink"] {
+  --paper: #ffe4ee;
+  --paper-head: #fbc6d9;
+}
+.memo[data-color="purple"],
+.memo-dot[data-color="purple"] {
+  --paper: #eee6fd;
+  --paper-head: #d9c9f8;
+}
+.memo[data-color="blue"],
+.memo-dot[data-color="blue"] {
+  --paper: #dff1fd;
+  --paper-head: #bde0f7;
+}
+.memo[data-color="gray"],
+.memo-dot[data-color="gray"] {
+  --paper: #f1f2f4;
+  --paper-head: #dcdfe4;
+}
+.memo {
+  --memo-muted: #5d6270;
+  background: var(--paper);
+  color: #23262f;
+  color-scheme: light;
+}
+.memo-head {
+  background: var(--paper-head);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.memo .icon-btn {
+  color: #4a4e59;
+}
+.memo .icon-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+.memo textarea::placeholder {
+  color: var(--memo-muted);
+}
+.memo-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+.memo-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px #23262f;
+}
+.memo-card {
+  border-radius: 10px;
+  border-top: 5px solid var(--paper-head);
+}
 body.is-pet {
   background: transparent;
   overflow: hidden;

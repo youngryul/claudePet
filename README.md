@@ -10,6 +10,7 @@ MVP provider: **Claude Code**. Architecture is provider-agnostic so Codex CLI, G
 - **Usage at a glance** — click the pet for a small popover: 5‑hour and weekly plan limits, context window fill, session lines changed, pet level/XP, today's coding time and streak.
 - **Gets tired with you** — 5h/weekly usage over 60/80/95% makes the pet slightly tired → tired → exhausted; context over 80/95% makes it confused → overwhelmed.
 - **Grows** — XP from coding time, code changes, completed turns and sessions; levels; daily streaks.
+- **Memos** — sticky notes from the tray or the today window: auto-saved on this computer, and readable on the Posili website once connected.
 - **Dashboard** — today's stats, plan limits vs. context, last 7 days chart.
 - **100% local** — no server, no login, nothing leaves your machine.
 
@@ -116,7 +117,8 @@ Claude Code ──statusLine / hooks──▶ ai-coding-pet (CLI collector mode,
 
 ## Privacy
 
-- No servers, accounts, analytics or telemetry. Nothing is sent over the network.
+- No analytics or telemetry. Coding activity is never sent over the network.
+- Only if you connect a Posili key: today's tasks, timer sessions and **memos (their text)** are exchanged with your own Posili account. Without a key, memos stay in the local `pet.db`.
 - The collector listens on **127.0.0.1 only**, requires a 256-bit random token stored in an owner-only (`0600`) file, rejects browser requests (any `Origin` header), and caps payloads at 1 MiB.
 - Stored: aggregate daily counters, per-session cursors (numbers only), plan-limit samples (30-day retention), settings. **Prompts, assistant messages, tool inputs/outputs, transcript paths and working directories are never stored or kept in memory** — the collector strips every field outside a small allowlist on arrival (`sanitize` in `collector/server.rs`).
 - Data location: macOS `~/Library/Application Support/dev.aicodingpet.pet/`, Windows `%APPDATA%\dev.aicodingpet.pet\` (`pet.db`, `collector.json`, `claude-integration.json`, `backups/`).

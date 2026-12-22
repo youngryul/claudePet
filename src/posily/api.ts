@@ -4,6 +4,8 @@
  * 주소를 바꾸면 tauri.conf.json 의 CSP connect-src 도 같이 바꿔야 한다.
  */
 
+import type { Memo } from "@/memo/types";
+
 export const POSILY_API_BASE = "https://dxerloskhvgmglxogtnw.supabase.co/functions/v1/pet-api";
 
 /** 웹 포실이 타이머 카테고리와 같은 값·순서 (포실이 src/constants/studyTimerCategories.js) */
@@ -85,7 +87,7 @@ export class PosilyError extends Error {
   }
 }
 
-async function request<T>(key: string, method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+async function request<T>(key: string, method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${POSILY_API_BASE}${path}`, {
@@ -115,12 +117,17 @@ async function request<T>(key: string, method: "GET" | "POST", path: string, bod
 }
 
 export const posilyApi = {
-  me: (key: string) => request<{ ok: boolean; apiVersion: number; date: string }>(key, "GET", "/me"),
+  /** accountId: 계정 구분값. 메모를 모르는 옛 서버는 주지 않는다 */
+  me: (key: string) =>
+    request<{ ok: boolean; apiVersion: number; date: string; accountId?: string }>(key, "GET", "/me"),
   today: (key: string) => request<TodayResponse>(key, "GET", "/today"),
   setCompleted: (key: string, taskId: string, completed: boolean) =>
     request<CompleteResponse>(key, "POST", `/tasks/${encodeURIComponent(taskId)}/complete`, { completed }),
   addStudySession: (key: string, input: StudySessionInput) =>
     request<StudySessionResponse>(key, "POST", "/study-sessions", input),
+  saveMemo: (key: string, { id, content, color, createdAt, updatedAt }: Memo) =>
+    request<{ ok: boolean }>(key, "PUT", `/memos/${encodeURIComponent(id)}`, { content, color, createdAt, updatedAt }),
+  deleteMemo: (key: string, id: string) => request<{ ok: boolean }>(key, "DELETE", `/memos/${encodeURIComponent(id)}`),
 };
 
 /** 연결 키 모양 확인 (서버 확인 전 오타 거르기) */

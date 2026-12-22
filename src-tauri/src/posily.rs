@@ -45,6 +45,9 @@ pub fn posily_set_key(
         }
         None => db.kv_delete(KV_KEY).map_err(|e| e.to_string())?,
     }
+    // 새 키가 어느 계정 것인지는 펫 창이 `/me` 로 다시 확인한다 (메모 전송, memo.rs)
+    db.kv_delete(crate::memo::ACCOUNT_KEY)
+        .map_err(|e| e.to_string())?;
     let connected = db.kv_get(KV_KEY).is_some();
     let _ = app.emit("posily://key-changed", connected);
     Ok(())

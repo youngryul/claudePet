@@ -21,6 +21,7 @@ const close = () => void backend.hideToday();
  */
 export function TodayApp() {
   const t = useT().posily;
+  const tm = useT().memo;
   useDocumentLang();
   const { key, loaded, date, tasks, loading, error, busyIds, loadKey, refresh, setCompleted } = usePosily();
   const timer = useTimer((s) => s.view);
@@ -116,6 +117,12 @@ export function TodayApp() {
           </span>
         )}
         <div className="ml-auto flex items-center gap-1">
+          <button className="icon-btn" onClick={() => void backend.memoNew()} title={tm.add} aria-label={tm.add}>
+            📝
+          </button>
+          <button className="icon-btn" onClick={() => void backend.openMemoList()} title={tm.list} aria-label={tm.list}>
+            ☰
+          </button>
           {key && (
             <button className="icon-btn" onClick={() => void refresh()} disabled={loading} title={t.refresh} aria-label={t.refresh}>
               <span className={loading ? "inline-block animate-spin" : ""}>↻</span>

@@ -77,7 +77,7 @@ pub fn toggle_today(app: &AppHandle) {
         if now_ms().saturating_sub(TODAY_HIDDEN_AT.load(Ordering::Relaxed)) < TODAY_REOPEN_GUARD_MS {
             return;
         }
-        place_today(app, &win);
+        place_beside_pet(app, &win, TODAY_WIDTH, TODAY_HEIGHT, 0.0);
         let _ = win.show();
         let _ = win.set_focus();
         let _ = app.emit_to("today", "today://opened", ());
@@ -96,7 +96,7 @@ pub fn toggle_today(app: &AppHandle) {
         .build();
     match built {
         Ok(win) => {
-            place_today(app, &win);
+            place_beside_pet(app, &win, TODAY_WIDTH, TODAY_HEIGHT, 0.0);
             let _ = win.show();
             let _ = win.set_focus();
         }
@@ -105,7 +105,14 @@ pub fn toggle_today(app: &AppHandle) {
 }
 
 /// 펫 왼쪽(공간이 없으면 오른쪽)에 펫 아래쪽과 맞춰 놓고, 화면 작업 영역 안으로 당긴다.
-fn place_today(app: &AppHandle, win: &tauri::WebviewWindow) {
+/// 크기와 `offset`(왼쪽 위로 비켜 놓을 거리, 음수)은 논리 px.
+pub(crate) fn place_beside_pet(
+    app: &AppHandle,
+    win: &tauri::WebviewWindow,
+    width: f64,
+    height: f64,
+    offset: f64,
+) {
     let Some(pet) = app.get_webview_window("pet") else {
         let _ = win.center();
         return;
@@ -115,14 +122,15 @@ fn place_today(app: &AppHandle, win: &tauri::WebviewWindow) {
         let _ = win.center();
         return;
     };
-    let w = (TODAY_WIDTH * scale).round() as i32;
-    let h = (TODAY_HEIGHT * scale).round() as i32;
+    let w = (width * scale).round() as i32;
+    let h = (height * scale).round() as i32;
     let gap = (TODAY_GAP * scale).round() as i32;
+    let offset = (offset * scale).round() as i32;
     let pet_w = size.width as i32;
     let pet_h = size.height as i32;
 
-    let mut x = pos.x - w - gap;
-    let mut y = pos.y + pet_h - h;
+    let mut x = pos.x - w - gap + offset;
+    let mut y = pos.y + pet_h - h + offset;
 
     if let Ok(Some(monitor)) = pet.current_monitor() {
         let area = monitor.work_area();

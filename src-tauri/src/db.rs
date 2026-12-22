@@ -59,6 +59,23 @@ CREATE TABLE IF NOT EXISTS pet_progress (
   last_active_date TEXT
 );
 INSERT OR IGNORE INTO pet_progress (id) VALUES (1);
+CREATE TABLE IF NOT EXISTS memos (
+  id TEXT PRIMARY KEY,
+  content TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT 'yellow',
+  account TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  deleted_at INTEGER,
+  rev INTEGER NOT NULL DEFAULT 1,
+  synced_rev INTEGER NOT NULL DEFAULT 0,
+  opened INTEGER NOT NULL DEFAULT 0,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  x INTEGER,
+  y INTEGER,
+  w REAL,
+  h REAL
+);
 "#;
 
 /// `daily_usage.bonus_xp` (added in 0.1.3) is the part of `xp` that came from the daily
