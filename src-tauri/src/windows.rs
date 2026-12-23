@@ -66,7 +66,7 @@ pub fn hide_today(app: &AppHandle) {
     }
 }
 
-/// 펫을 누르면 여는 오늘 할 일 창. 펫 창은 크기·위치를 바꾸지 않고(예전 팝오버의
+/// 펫을 오른쪽 클릭하면 여는 오늘 할 일 창. 펫 창은 크기·위치를 바꾸지 않고(예전 팝오버의
 /// 점프 문제), 별도 창을 펫 옆에 띄운다. 이미 보이면 숨긴다.
 pub fn toggle_today(app: &AppHandle) {
     if let Some(win) = app.get_webview_window("today") {

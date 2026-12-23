@@ -7,10 +7,10 @@ MVP provider: **Claude Code**. Architecture is provider-agnostic so Codex CLI, G
 ## What it does
 
 - **Live reactions** — the pet codes while Claude writes, thinks while Claude thinks, spins a gear while a tool runs, looks at you when Claude needs permission, jumps when a turn completes, gets dizzy on errors and falls asleep when Claude Code isn't running.
-- **Usage at a glance** — click the pet for a small popover: 5‑hour and weekly plan limits, context window fill, session lines changed, pet level/XP, today's coding time and streak.
+- **Usage at a glance** — open the dashboard from the tray: 5‑hour and weekly plan limits, context window fill, session lines changed, pet level/XP, today's coding time and streak.
 - **Gets tired with you** — 5h/weekly usage over 60/80/95% makes the pet slightly tired → tired → exhausted; context over 80/95% makes it confused → overwhelmed.
 - **Grows** — XP from coding time, code changes, completed turns and sessions; levels; daily streaks.
-- **Memos** — sticky notes from the tray or the today window: auto-saved on this computer, and readable on the Posili website once connected.
+- **Memos** — click the pet for a new sticky note (also in the tray and the today window): auto-saved on this computer, and readable on the Posili website once connected.
 - **Dashboard** — today's stats, plan limits vs. context, last 7 days chart.
 - **100% local** — no server, no login, nothing leaves your machine.
 

@@ -303,7 +303,7 @@ export const en = {
     connected: "Connected",
     disconnect: "Disconnect",
     disconnectConfirm: "Disconnect Posili? The key stays valid in Posili until you revoke it there.",
-    settingsHint: "Uploads your memos so you can read them on the Posili website. Shows today's tasks when you click the pet and saves Posili timer sessions.",
+    settingsHint: "Uploads your memos so you can read them on the Posili website. Shows today's tasks when you right-click the pet and saves Posili timer sessions.",
     empty: "Nothing for today. Move tasks from the backlog in Posili.",
     loading: "Loading…",
     keyTask: "Key task",

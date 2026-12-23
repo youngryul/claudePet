@@ -14,9 +14,11 @@ import { SpeechBubble } from "./SpeechBubble";
 const BASE = 220;
 const PET = 150;
 const DRAG_THRESHOLD = 4;
+/** 더블클릭해도 메모가 두 장 생기지 않게 이 시간 안의 다음 클릭은 무시한다 */
+const CLICK_GUARD_MS = 500;
 
-const openDashboard = () => void backend.openDashboard("dashboard");
 const openToday = () => void backend.openToday();
+const newMemo = () => void backend.memoNew();
 
 export function PetWindow() {
   const settings = useSettings((s) => s.settings);
@@ -69,9 +71,10 @@ export function PetWindow() {
   }, [reportHit]);
 
   // ----- click vs drag -----
-  // 클릭하면 펫 옆에 오늘 할 일 창을 연다 (펫 창은 움직이거나 커지지 않는다).
-  // 오른쪽 클릭은 대시보드.
+  // 클릭하면 펫 옆에 새 메모를 연다 (펫 창은 움직이거나 커지지 않는다).
+  // 오른쪽 클릭은 오늘 할 일. 대시보드는 트레이 메뉴에서 연다.
   useEffect(() => {
+    let lastClick = -Infinity;
     const move = (e: MouseEvent) => {
       const p = press.current;
       if (!p || p.dragging) return;
@@ -83,7 +86,11 @@ export function PetWindow() {
     const up = () => {
       const p = press.current;
       press.current = null;
-      if (p && !p.dragging) openToday();
+      if (!p || p.dragging) return;
+      const now = performance.now();
+      if (now - lastClick < CLICK_GUARD_MS) return;
+      lastClick = now;
+      newMemo();
     };
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);
@@ -118,7 +125,7 @@ export function PetWindow() {
           }}
           onContextMenu={(e) => {
             e.preventDefault();
-            openDashboard();
+            openToday();
           }}
         >
           <Skin
