@@ -16,7 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          # macos-latest(arm64) 는 러너를 배정받지 못해 v0.3.3, v0.3.4 빌드가 실패했다.
+          # universal 빌드라 Intel 러너에서도 같은 결과물이 나온다.
+          - platform: macos-26-intel
             args: --target universal-apple-darwin
             rust-targets: aarch64-apple-darwin,x86_64-apple-darwin
           - platform: windows-latest
