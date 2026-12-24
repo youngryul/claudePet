@@ -5,7 +5,13 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 pub fn set_pet_visible(app: &AppHandle, visible: bool) {
     if let Some(win) = app.get_webview_window("pet") {
-        let _ = if visible { win.show() } else { win.hide() };
+        if visible {
+            let _ = win.show();
+            // `show` alone does not undo a minimize or an off-screen position.
+            crate::platform::placement::bring_back(app, &win);
+        } else {
+            let _ = win.hide();
+        }
         let _ = app.emit("pet://visibility", visible);
     }
 }

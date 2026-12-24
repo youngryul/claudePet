@@ -213,7 +213,9 @@ pub fn run() {
                 if !window
                     .app_handle()
                     .state::<ClickThroughState>()
-                    .is_interactive() =>
+                    .is_interactive()
+                    // Windows parks minimized windows at (-32000, -32000).
+                    && !window.is_minimized().unwrap_or(false) =>
             {
                 platform::placement::remember(
                     window.app_handle(),
